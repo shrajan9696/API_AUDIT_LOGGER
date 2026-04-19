@@ -1,0 +1,50 @@
+## Interview-Ready Summary
+
+---
+
+### 1. What is a Filter?
+
+> A Filter is a **Servlet API component** that intercepts HTTP requests and responses **before they reach the DispatcherServlet**. It implements `jakarta.servlet.Filter` and has three lifecycle methods: `init()`, `doFilter()`, and `destroy()`. Inside `doFilter()`, calling `chain.doFilter()` passes the request forward — not calling it **blocks** the request. Filters are used for cross-cutting concerns like authentication, logging, CORS, and request/response auditing.
+
+---
+
+### 2. What is `OncePerRequestFilter`?
+
+> It's a Spring-provided abstract class that extends `Filter` and **guarantees the filter executes only once per request**. A regular Filter can run multiple times on internal forwards or error dispatches. `OncePerRequestFilter` tracks execution using a request attribute flag. You override `doFilterInternal()` instead of `doFilter()`. You can also override `shouldNotFilter()` to skip certain URLs.
+
+---
+
+### 3. Filter vs HandlerInterceptor
+
+> **Filter** operates at the Servlet level — runs **before** DispatcherServlet, sees all requests including static resources, and can modify the raw request/response. **HandlerInterceptor** operates at the Spring MVC level — runs **after** DispatcherServlet, has access to the handler (controller) info, and only runs for mapped endpoints. For **request/response body capture**, Filter is preferred because it can wrap the request/response objects using `ContentCachingRequestWrapper` and `ContentCachingResponseWrapper`.
+
+---
+
+### 4. Execution Order
+
+> ```
+> Filter (before) → preHandle → Controller → postHandle → afterCompletion → Filter (after)
+> ```
+> Filter wraps around everything. `chain.doFilter()` is a blocking call — when it returns, the entire controller + interceptor lifecycle is complete.
+
+---
+
+### 5. How to Capture Request & Response Bodies
+
+> The request body (`InputStream`) can only be **read once**. To solve this, we wrap the request in `ContentCachingRequestWrapper` — it caches the bytes as they're read, allowing re-reading. Similarly, `ContentCachingResponseWrapper` replaces the real output stream with an **in-memory buffer** — when the controller writes a response, bytes are cached in memory, not sent to the client. This makes the response body available to interceptors and the filter. Finally, we call `copyBodyToResponse()` in the filter to send the cached bytes to the client.
+
+---
+
+### 6. Key Detail: When is data available?
+
+> The **request body** becomes available in the cache **after the controller reads it** (not before). The **response body** becomes available **after the controller writes it**. So in `preHandle`, both are empty. In `afterCompletion`, both are available. In the interceptor, you can access the wrappers by casting or using `WebUtils.getNativeRequest()`.
+
+---
+
+### One-Liner if Asked "Which to Use?"
+
+> *"For capturing full request and response bodies, I'd use `OncePerRequestFilter` with `ContentCachingRequestWrapper` and `ContentCachingResponseWrapper` — because Filters run at the Servlet level, can wrap request/response objects, and guaranteed execution in a try-finally block ensures we capture data even when exceptions occur."*
+
+---
+
+Save this and you're good to go! 💪

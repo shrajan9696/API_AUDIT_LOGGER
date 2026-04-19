@@ -1,0 +1,11 @@
+open flow.md file in downloads using vscode an click Ctrl+Shift+V  , it is markdown file.
+
+proper images will come when you will open using vscode and will have full idea of project.
+
+Install the "Markdown Preview Mermaid Support" extension:
+Press Ctrl+Shift+X → search Markdown Preview Mermaid Support → Install
+Then open the preview with Ctrl+Shift+V (side preview: Ctrl+K V)
+This will render all the Mermaid sequence diagrams, flowcharts, and Gantt charts inline.
+
+
+or open - file:///C:/Users/jains/.gemini/antigravity/brain/a561e059-bcbc-497a-9714-0fe3ed453b1d/scratch/filter_interceptor_flow.html

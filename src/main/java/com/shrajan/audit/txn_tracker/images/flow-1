@@ -1,0 +1,36 @@
+CLIENT sends request
+  │
+  ▼
+┌─────────────────────────────────────────────────────┐
+│  FILTER (doFilter - BEFORE chain.doFilter)          │  ← 1️⃣ Wrap request, capture start time
+│  │                                                   │
+│  ▼                                                   │
+│  ┌───────────────────────────────────────────────┐   │
+│  │  DispatcherServlet                            │   │
+│  │  │                                             │   │
+│  │  ▼                                             │   │
+│  │  ┌─────────────────────────────────────────┐   │   │
+│  │  │  INTERCEPTOR - preHandle()              │   │   │  ← 2️⃣ Runs second
+│  │  │  │                                       │   │   │
+│  │  │  ▼                                       │   │   │
+│  │  │  ┌───────────────────────────────────┐   │   │   │
+│  │  │  │  CONTROLLER method executes       │   │   │   │  ← 3️⃣ Your @RestController
+│  │  │  │  (reads request body, returns     │   │   │   │
+│  │  │  │   response)                       │   │   │   │
+│  │  │  └───────────────────────────────────┘   │   │   │
+│  │  │  │                                       │   │   │
+│  │  │  ▼                                       │   │   │
+│  │  │  INTERCEPTOR - postHandle()             │   │   │  ← 4️⃣ After controller, before response
+│  │  │  │                                       │   │   │
+│  │  │  ▼                                       │   │   │
+│  │  │  INTERCEPTOR - afterCompletion()        │   │   │  ← 5️⃣ Cleanup
+│  │  └─────────────────────────────────────────┘   │   │
+│  │                                                 │   │
+│  └───────────────────────────────────────────────┘   │
+│  │                                                   │
+│  ▼                                                   │
+│  FILTER (doFilter - AFTER chain.doFilter)           │  ← 6️⃣ Capture response body, save audit
+└─────────────────────────────────────────────────────┘
+  │
+  ▼
+CLIENT receives response

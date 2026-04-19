@@ -1,0 +1,6 @@
+1️⃣ FILTER - Before
+2️⃣ INTERCEPTOR - preHandle
+3️⃣ CONTROLLER - processing
+4️⃣ INTERCEPTOR - postHandle
+5️⃣ INTERCEPTOR - afterCompletion
+6️⃣ FILTER - After
